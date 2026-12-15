@@ -1,39 +1,22 @@
 name: Build APK
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Giai nen zip
-        run: unzip -q X-0_3_7-fixed.zip
-
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.10.2
-
-      - name: Build debug APK
-        shell: bash
+        with: { gradle-version: '8.11.1' }
+      - name: Giai nen
+        run: unzip -q X-0_3_7-cu-chi-v2.zip
+      - name: Build
         working-directory: handcontrol-0.3.7
-        run: gradle assembleDebug -x buildRustCore --no-daemon --stacktrace 2>&1 | tee ../build.log
-
-      - name: Tom tat loi
-        if: always()
-        run: |
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -n -B2 -A14 -E "What went wrong|error:|e: " build.log | head -70 >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-
+        env:
+          ANDROID_NDK_HOME: /none   # bo qua phan Rust tuy chon
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: X-debug-apk
+          name: X-apk
           path: handcontrol-0.3.7/app/build/outputs/apk/debug/*.apk
