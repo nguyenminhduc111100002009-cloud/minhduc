@@ -17,25 +17,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Cai Android SDK 35
-        run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-35" "build-tools;35.0.0" || true
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
 
       - name: Build debug APK
+        shell: bash
         working-directory: handcontrol-0.3.7
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
 
       - name: Tom tat loi
-        if: failure()
+        if: always()
         run: |
           echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -n -A12 -E "What went wrong|FAILURE|error:|Error" build.log | head -60 >> $GITHUB_STEP_SUMMARY
+          grep -n -B2 -A14 -E "What went wrong|error:|e: " build.log | head -70 >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - uses: actions/upload-artifact@v4
